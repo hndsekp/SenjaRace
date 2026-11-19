@@ -1,50 +1,80 @@
 <!DOCTYPE html>
-<!--
-    Licensed to the Apache Software Foundation (ASF) under one
-    or more contributor license agreements.  See the NOTICE file
-    distributed with this work for additional information
-    regarding copyright ownership.  The ASF licenses this file
-    to you under the Apache License, Version 2.0 (the
-    "License"); you may not use this file except in compliance
-    with the License.  You may obtain a copy of the License at
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: gap: https://ssl.gstatic.com 'unsafe-eval' 'unsafe-inline'; connect-src *; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; media-src *; img-src 'self' data: content:;">
+<meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#26499d">
+<title>Tamiya Race Log</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
 
-    http://www.apache.org/licenses/LICENSE-2.0
+<!-- DASBOR -->
+<section id="view-dash" class="view active">
+  <header class="appbar"><h1>🏁 Tamiya Race Log</h1></header>
+  <main id="race-list" class="content"></main>
+  <button id="fab" class="fab" aria-label="Tambah race">+</button>
+</section>
 
-    Unless required by applicable law or agreed to in writing,
-    software distributed under the License is distributed on an
-    "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-     KIND, either express or implied.  See the License for the
-    specific language governing permissions and limitations
-    under the License.
--->
-<html>
-    <head>
-        <meta charset="utf-8">
-        <!--
-        Customize this policy to fit your own app's needs. For more guidance, please refer to the docs:
-            https://cordova.apache.org/docs/en/latest/
-        Some notes:
-            * https://ssl.gstatic.com is required only on Android and is needed for TalkBack to function properly
-            * Disables use of inline scripts in order to mitigate risk of XSS vulnerabilities. To change this:
-                * Enable inline JS: add 'unsafe-inline' to default-src
-        -->
-        <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: https://ssl.gstatic.com 'unsafe-eval'; style-src 'self' 'unsafe-inline'; media-src *; img-src 'self' data: content:;">
-        <meta name="format-detection" content="telephone=no">
-        <meta name="msapplication-tap-highlight" content="no">
-        <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover">
-        <meta name="color-scheme" content="light dark">
-        <link rel="stylesheet" href="css/index.css">
-        <title>Hello World</title>
-    </head>
-    <body>
-        <div class="app">
-            <h1>Apache Cordova</h1>
-            <div id="deviceready" class="blink">
-                <p class="event listening">Connecting to Device</p>
-                <p class="event received">Device is Ready</p>
-            </div>
-        </div>
-        <script src="cordova.js"></script>
-        <script src="js/index.js"></script>
-    </body>
+<!-- DETAIL RACE -->
+<section id="view-race" class="view">
+  <header class="appbar">
+    <button id="btn-back" class="icon-btn" aria-label="Kembali">←</button>
+    <h1 id="race-title">Race</h1>
+    <button id="btn-rename" class="icon-btn" aria-label="Ubah nama">✎</button>
+    <button id="btn-delete" class="icon-btn" aria-label="Hapus race">🗑</button>
+  </header>
+  <nav class="tabs">
+    <button class="tab active" data-tab="peserta">Peserta</button>
+    <button class="tab" data-tab="jalur">Babak</button>
+  </nav>
+
+  <main id="tab-peserta" class="content tabpane active">
+    <div class="add-row">
+      <input id="inp-racer" type="text" placeholder="Nama peserta" autocomplete="off">
+      <button id="btn-add-racer" class="btn red">Tambah</button>
+    </div>
+    <div id="racer-count" class="muted"></div>
+    <ul id="racer-list" class="racer-list"></ul>
+  </main>
+
+  <main id="tab-jalur" class="content tabpane">
+    <div class="sticky">
+      <div id="babak-tabs" class="babak-tabs"></div>
+      <div class="lane-head">
+        <div class="no">#</div>
+        <div class="l a">A</div>
+        <div class="l b">B</div>
+        <div class="l c">C</div>
+      </div>
+    </div>
+    <div id="lane-rows"></div>
+    <button id="btn-more" class="more" aria-label="Tambah 100 race">+</button>
+    <div class="muted center">Tambah 100 baris</div>
+  </main>
+</section>
+
+<!-- MODAL RACE BARU -->
+<div id="modal" class="modal hidden">
+  <div class="sheet">
+    <h2>Race Baru</h2>
+    <label>Nama race</label>
+    <input id="m-name" type="text" placeholder="cth: Tamiya Cup Agustus">
+    <label>Tanggal</label>
+    <input id="m-date" type="date">
+    <div class="sheet-actions">
+      <button id="m-cancel" class="btn ghost">Batal</button>
+      <button id="m-save" class="btn red">Simpan</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="cordova.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+</body>
 </html>
