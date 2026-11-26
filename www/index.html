@@ -2,17 +2,41 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: gap: https://ssl.gstatic.com 'unsafe-eval' 'unsafe-inline'; connect-src *; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; media-src *; img-src 'self' data: content:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: gap: https://ssl.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: content: https:; media-src *;">
 <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#26499d">
-<title>Tamiya Race Log</title>
+<title>SenjaRace</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<!-- DASBOR -->
-<section id="view-dash" class="view active">
-  <header class="appbar"><h1>🏁 Tamiya Race Log</h1></header>
+<!-- LOGIN -->
+<section id="view-login" class="view active login-view">
+  <main class="login-wrap">
+    <div class="login-card">
+      <div class="logo-circle"><img src="img/logo.png" alt="Logo SenjaRace"></div>
+      <p class="login-eyebrow">RACE MANAGEMENT SYSTEM</p>
+      <h1>SenjaRace</h1>
+      <p class="login-subtitle">Masuk untuk mengelola race dan peserta.</p>
+      <form id="login-form">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" placeholder="nama@email.com" autocomplete="username" required>
+        <label for="login-password">Password</label>
+        <div class="password-wrap">
+          <input id="login-password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+          <button type="button" id="toggle-password" class="password-toggle">Lihat</button>
+        </div>
+        <p id="login-error" class="login-error"></p>
+        <button id="login-submit" class="btn red login-submit" type="submit">Masuk</button>
+      </form>
+      <p class="login-foot">SenjaRace · Tamiya Race Management</p>
+    </div>
+  </main>
+</section>
+
+<!-- DASHBOARD -->
+<section id="view-dash" class="view">
+  <header class="appbar"><h1>🏁 SenjaRace</h1><button id="btn-logout" class="logout-btn">Keluar</button></header>
   <main id="race-list" class="content"></main>
   <button id="fab" class="fab" aria-label="Tambah race">+</button>
 </section>
@@ -29,24 +53,30 @@
     <button class="tab active" data-tab="peserta">Peserta</button>
     <button class="tab" data-tab="jalur">Babak</button>
   </nav>
-
   <main id="tab-peserta" class="content tabpane active">
-    <div class="add-row">
-      <input id="inp-racer" type="text" placeholder="Nama peserta" autocomplete="off">
-      <button id="btn-add-racer" class="btn red">Tambah</button>
+    <div class="master-racer-box">
+      <label for="select-racer">Pilih racer terdaftar</label>
+      <div class="add-row">
+        <select id="select-racer"><option value="">Memuat data racer...</option></select>
+        <button id="btn-add-selected" class="btn red">Tambah</button>
+      </div>
+      <p class="muted">Daftar pilihan diambil dari koleksi Firestore <b>racers</b>.</p>
+    </div>
+    <div class="manual-racer">
+      <label for="inp-racer">Atau tambah peserta manual</label>
+      <div class="add-row">
+        <input id="inp-racer" type="text" placeholder="Nama peserta" autocomplete="off">
+        <button id="btn-add-racer" class="btn blue">Tambah</button>
+      </div>
     </div>
     <div id="racer-count" class="muted"></div>
     <ul id="racer-list" class="racer-list"></ul>
   </main>
-
   <main id="tab-jalur" class="content tabpane">
     <div class="sticky">
       <div id="babak-tabs" class="babak-tabs"></div>
       <div class="lane-head">
-        <div class="no">#</div>
-        <div class="l a">A</div>
-        <div class="l b">B</div>
-        <div class="l c">C</div>
+        <div class="no">#</div><div class="l a">A</div><div class="l b">B</div><div class="l c">C</div>
       </div>
     </div>
     <div id="lane-rows"></div>
@@ -59,10 +89,8 @@
 <div id="modal" class="modal hidden">
   <div class="sheet">
     <h2>Race Baru</h2>
-    <label>Nama race</label>
-    <input id="m-name" type="text" placeholder="cth: Tamiya Cup Agustus">
-    <label>Tanggal</label>
-    <input id="m-date" type="date">
+    <label>Nama race</label><input id="m-name" type="text" placeholder="cth: Tamiya Cup Agustus">
+    <label>Tanggal</label><input id="m-date" type="date">
     <div class="sheet-actions">
       <button id="m-cancel" class="btn ghost">Batal</button>
       <button id="m-save" class="btn red">Simpan</button>
@@ -73,6 +101,7 @@
 
 <script src="cordova.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/app.js"></script>

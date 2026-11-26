@@ -4,11 +4,15 @@
   const LANES = ['A', 'B', 'C'];
   const BATCH = 100;
 
-  firebase.initializeApp(FIREBASE_CONFIG);
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
   const db = firebase.firestore();
   const col = db.collection('races');
+  const masterRacersCol = db.collection('racers');
 
   let races = [], cur = null, curId = null, unsubRace = null;
+  let masterRacers = [], unsubRacers = null, unsubRaces = null;
+
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -21,11 +25,102 @@
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
   }
 
+  /* ---------- AUTENTIKASI ---------- */
+  const loginForm = $('#login-form');
+  const loginError = $('#login-error');
+  const loginSubmit = $('#login-submit');
+
+  function authMessage(e) {
+    const messages = {
+      'auth/invalid-email': 'Format email tidak valid.',
+      'auth/user-not-found': 'Akun tidak ditemukan.',
+      'auth/wrong-password': 'Password yang dimasukkan salah.',
+      'auth/invalid-credential': 'Email atau password salah.',
+      'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi nanti.',
+      'auth/network-request-failed': 'Koneksi internet bermasalah.'
+    };
+    return messages[e.code] || e.message || 'Login gagal.';
+  }
+
+  loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    loginError.textContent = '';
+    loginSubmit.disabled = true;
+    loginSubmit.textContent = 'Memeriksa...';
+    try {
+      const email = $('#login-email').value.trim();
+      const password = $('#login-password').value;
+      await auth.signInWithEmailAndPassword(email, password);
+      $('#login-password').value = '';
+    } catch (e) {
+      loginError.textContent = authMessage(e);
+    } finally {
+      loginSubmit.disabled = false;
+      loginSubmit.textContent = 'Masuk';
+    }
+  });
+
+  $('#toggle-password').onclick = () => {
+    const input = $('#login-password');
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    $('#toggle-password').textContent = visible ? 'Sembunyi' : 'Lihat';
+  };
+
+  $('#btn-logout').onclick = async () => {
+    try { await auth.signOut(); toast('Berhasil keluar'); }
+    catch (e) { err(e); }
+  };
+
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      loginError.textContent = '';
+      show('view-dash');
+      startDataListeners();
+    } else {
+      if (unsubRace) { unsubRace(); unsubRace = null; }
+      if (unsubRacers) { unsubRacers(); unsubRacers = null; }
+      if (unsubRaces) { unsubRaces(); unsubRaces = null; }
+      races = []; masterRacers = []; cur = curId = null;
+      show('view-login');
+    }
+  });
+
+  function startDataListeners() {
+    if (!unsubRaces) {
+      unsubRaces = col.orderBy('createdAt', 'desc').onSnapshot(snap => {
+        races = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderDash();
+      }, err);
+    }
+    if (!unsubRacers) {
+      unsubRacers = masterRacersCol.onSnapshot(snap => {
+        masterRacers = snap.docs.map(d => {
+          const data = d.data();
+          return { id: d.id, name: data.name || data.nama || data.displayName || '' };
+        }).filter(r => r.name);
+        renderMasterRacers();
+      }, e => {
+        console.error(e);
+        $('#select-racer').innerHTML = '<option value="">Gagal memuat racer</option>';
+        toast('Gagal mengambil data racer dari Firestore');
+      });
+    }
+  }
+
+  function renderMasterRacers() {
+    const select = $('#select-racer');
+    const previous = select.value;
+    if (!masterRacers.length) {
+      select.innerHTML = '<option value="">Belum ada racer terdaftar</option>';
+      return;
+    }
+    select.innerHTML = '<option value="">Pilih nama racer...</option>' +
+      masterRacers.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+    if (masterRacers.some(r => r.id === previous)) select.value = previous;
+  }
+
   /* ---------- DASBOR ---------- */
-  col.orderBy('createdAt', 'desc').onSnapshot(snap => {
-    races = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderDash();
-  }, err);
 
   function renderDash() {
     const box = $('#race-list');
@@ -67,6 +162,7 @@
 
   /* ---------- DETAIL RACE ---------- */
   function openRace(id) {
+    if (!auth.currentUser) return show('view-login');
     curId = id; cur = null; activeB = 2;
     if (unsubRace) unsubRace();
     switchTab('peserta');
@@ -120,9 +216,31 @@
       <li><span class="n">${i + 1}</span><span class="name">${esc(r.name)}</span>
       <button data-id="${r.id}" aria-label="Hapus">✕</button></li>`).join('');
   }
+  async function addSelectedRacer() {
+    if (!curId || !cur) return;
+    const id = $('#select-racer').value;
+    const racer = masterRacers.find(r => r.id === id);
+    if (!racer) return toast('Pilih racer terlebih dahulu');
+    if ((cur.racers || []).some(r => r.masterId === racer.id || r.name.toLowerCase() === racer.name.toLowerCase())) {
+      return toast('Racer sudah ada di race ini');
+    }
+    try {
+      await col.doc(curId).update({
+        racers: firebase.firestore.FieldValue.arrayUnion({
+          id: uid(), masterId: racer.id, name: racer.name
+        })
+      });
+      $('#select-racer').value = '';
+    } catch (e) { err(e); }
+  }
+  $('#btn-add-selected').onclick = addSelectedRacer;
+
   async function addRacer() {
     const inp = $('#inp-racer'), name = inp.value.trim();
-    if (!name) return;
+    if (!name || !curId) return;
+    if ((cur.racers || []).some(r => r.name.toLowerCase() === name.toLowerCase())) {
+      return toast('Nama peserta sudah ada');
+    }
     inp.value = '';
     col.doc(curId).update({ racers: firebase.firestore.FieldValue.arrayUnion({ id: uid(), name }) }).catch(err);
   }
