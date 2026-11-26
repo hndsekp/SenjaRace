@@ -62,7 +62,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .login-wrap{width:100%;max-width:430px;margin:auto}
 .login-card{position:relative;background:#fff;border-radius:22px;padding:62px 26px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25);text-align:center}
 .logo-circle{position:absolute;top:-54px;left:50%;transform:translateX(-50%);width:108px;height:108px;border-radius:50%;background:#fff;border:6px solid #d41d21;display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.logo-circle img{width:82%;height:82%;object-fit:contain}
+.logo-circle img{width:95%;height:95%;object-fit:contain}
 .login-eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#d41d21;margin:0 0 7px}
 .login-card h1{font-size:29px;color:#26499d;margin:0}
 .login-subtitle{font-size:13px;color:#777;margin:7px 0 25px}
