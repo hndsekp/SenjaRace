@@ -83,3 +83,232 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .master-racer-box select{flex:1;min-width:0;padding:12px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:13px}
 .manual-racer{margin-bottom:14px}
 @media(min-width:600px){.login-card{padding-left:34px;padding-right:34px}}
+
+
+/* =================================
+   SENJARACE SPLASH SCREEN
+================================= */
+
+#splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            circle at center,
+            #172b50 0%,
+            #080f20 55%,
+            #02040a 100%
+        );
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+/* Saat splash selesai */
+#splash-screen.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Area logo */
+.splash-content {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 25px;
+    animation: logoEntrance 1.5s ease-out both;
+}
+
+/* Logo utama */
+.splash-logo {
+    position: relative;
+    z-index: 2;
+    width: min(76vw, 340px);
+    height: auto;
+    object-fit: contain;
+    filter:
+        drop-shadow(0 0 12px rgba(80, 160, 255, 0.9))
+        drop-shadow(0 0 30px rgba(255, 35, 45, 0.5));
+    animation: logoPulse 2.5s ease-in-out infinite;
+}
+
+/* Cahaya di belakang logo */
+.splash-glow {
+    position: absolute;
+    width: 75vw;
+    height: 75vw;
+    max-width: 380px;
+    max-height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(45, 120, 255, 0.4) 0%,
+        rgba(220, 30, 50, 0.2) 40%,
+        transparent 72%
+    );
+    filter: blur(25px);
+    animation: glowPulse 2s ease-in-out infinite alternate;
+}
+
+/* Aura biru dan merah */
+.splash-aura {
+    position: absolute;
+    width: 85vw;
+    height: 85vw;
+    max-width: 500px;
+    max-height: 500px;
+    border-radius: 50%;
+    filter: blur(55px);
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.aura-blue {
+    background: radial-gradient(
+        circle,
+        rgba(0, 100, 255, 0.7),
+        transparent 70%
+    );
+    transform: translate(-28%, -15%);
+    animation: auraBlue 4s ease-in-out infinite alternate;
+}
+
+.aura-red {
+    background: radial-gradient(
+        circle,
+        rgba(255, 20, 40, 0.65),
+        transparent 70%
+    );
+    transform: translate(28%, 20%);
+    animation: auraRed 4s ease-in-out infinite alternate;
+}
+
+/* Tulisan SenjaRace */
+.splash-title {
+    margin: 25px 0 5px;
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-shadow:
+        0 0 10px rgba(60, 140, 255, 0.9),
+        0 0 25px rgba(255, 30, 50, 0.6);
+}
+
+.splash-subtitle {
+    margin: 0;
+    color: #b8c9e9;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-align: center;
+}
+
+/* Loading bar */
+.splash-loading {
+    position: absolute;
+    bottom: 12%;
+    width: 120px;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.15);
+}
+
+.splash-loading span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(
+        90deg,
+        #1678ff,
+        #ffffff,
+        #ff2638
+    );
+    animation: loadingMove 1.5s ease-in-out infinite;
+}
+
+/* ANIMASI */
+
+@keyframes logoEntrance {
+    from {
+        opacity: 0;
+        transform: scale(0.55) translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes logoPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.035);
+    }
+}
+
+@keyframes glowPulse {
+    from {
+        opacity: 0.45;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+@keyframes auraBlue {
+    from {
+        opacity: 0.25;
+        transform: translate(-35%, -20%) scale(0.8);
+    }
+    to {
+        opacity: 0.75;
+        transform: translate(-10%, 5%) scale(1.2);
+    }
+}
+
+@keyframes auraRed {
+    from {
+        opacity: 0.25;
+        transform: translate(35%, 20%) scale(0.8);
+    }
+    to {
+        opacity: 0.75;
+        transform: translate(10%, -5%) scale(1.2);
+    }
+}
+
+@keyframes loadingMove {
+    from {
+        transform: translateX(-110%);
+    }
+    to {
+        transform: translateX(260%);
+    }
+}
+
+/* Mengurangi animasi jika diminta perangkat */
+@media (prefers-reduced-motion: reduce) {
+    .splash-content,
+    .splash-logo,
+    .splash-glow,
+    .splash-aura,
+    .splash-loading span {
+        animation: none;
+    }
+}

@@ -10,5 +10,14 @@
     <content src="index.html" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
-    <icon src="www/img/logo.png" />
+    <icon src="www/img/icon.png" />
+<platform name="android">
+    <preference
+        name="AndroidWindowSplashScreenAnimatedIcon"
+        value="res/splash/splashscreen.xml" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#02040a" />
+    <preference name="SplashScreenDelay" value="500" />
+</platform>
+
+
 </widget>
